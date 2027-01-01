@@ -13,6 +13,7 @@ const text = {
     discoveries: "Great inventions and scientific discoveries, 1860–1959.",
     geyser: "Old Faithful geyser (USA), in minutes.",
   },
+  column: (name, others) => `Column “${name}” (there ${others === 1 ? "is 1 more" : `are ${others} more`}: choose it in “Column”).`,
   computing: (percent) => `Computing… ${percent}%`,
   summary: (n, kind, ignored, decimalComma) => `${n} ${kind === "count" ? "counts" : "measurements"}${decimalComma ? ", with decimal commas" : ""}${ignored ? `. Not read: ${ignored}` : ""}.`,
   errors: {

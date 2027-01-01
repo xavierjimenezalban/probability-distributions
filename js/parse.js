@@ -49,9 +49,10 @@ function createReader(cells, separator) {
   return { decimalComma, toNumber };
 }
 
+const IDENTIFIER = /^id$|[\s_.-]id$|^ID$|[\s_.-]ID$|[a-z]I[dD]$/;
 const isSequence = (values) => values.length > 2 && values.every((v, i) => i === 0 || v === values[i - 1] + 1);
 
-// Returns the columns with numbers, and which one to start with: the first that is not a row number.
+// Returns the columns with numbers, and which one to start with: the first that is not an identifier.
 function parseNumbers(input, { isFile = false } = {}) {
   const text = input.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/^\s*\[\d+\]/gm, ""); // the [1] that R prints
   const separator = findSeparator(text);
@@ -94,5 +95,5 @@ function parseNumbers(input, { isFile = false } = {}) {
   const columns = header
     .map((name, i) => read(name || `Column ${i + 1}`, body.map((row) => row[i] ?? "")))
     .filter((column) => column.values.length > body.length / 2);
-  return { columns, start: Math.max(0, columns.findIndex(({ values }) => !isSequence(values))), decimalComma };
+  return { columns, start: Math.max(0, columns.findIndex(({ name, values }) => !IDENTIFIER.test(name) && !isSequence(values))), decimalComma };
 }

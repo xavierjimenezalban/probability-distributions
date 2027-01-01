@@ -28,7 +28,7 @@ function readInput() {
   $("column").replaceChildren(...names.map((name) => new Option(name)));
   $("column").selectedIndex = chosen >= 0 ? chosen : start;
   $("column-field").hidden = columns.length < 2;
-  return { ...(columns[$("column").selectedIndex] || { values: [], ignored: 0 }), decimalComma };
+  return { ...(columns[$("column").selectedIndex] || { values: [], ignored: 0 }), decimalComma, others: columns.length - 1 };
 }
 
 function findProblem({ values }, kind) {
@@ -146,7 +146,8 @@ function renderCharts(fit, bins, name) {
 function render() {
   const { x, n, kind, excluded } = analysis;
   const note = sample ? ` ${text.sampleNotes[sample]}` : "";
-  $("status").textContent = text.summary(format(n), kind, input.ignored, input.decimalComma) + note;
+  const summary = text.summary(format(n), kind, input.ignored, input.decimalComma) + note;
+  $("status").textContent = input.others > 0 ? `${text.column(input.name, input.others)} ${summary}` : summary;
   $("results").hidden = false;
   $("results").classList.remove("stale");
   [$("headline").textContent, $("explanation").textContent] = describe();

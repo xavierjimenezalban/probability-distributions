@@ -60,6 +60,14 @@ for (const [content, options, expected] of TEXTS) {
   failures++;
   console.log(`FAIL reading ${JSON.stringify(content)}: ${JSON.stringify(got)}`);
 }
+// The column to start with: not an identifier
+for (const [content, expected] of [["id,team_id,goals\n7,3,1\n9,4,0", "goals"], ["PassengerId,Age\n5,22\n9,38", "Age"], ["n,humid\n1,5\n2,7\n3,9", "humid"]]) {
+  const { columns, start } = parseNumbers(content);
+  reading++;
+  if (columns[start].name === expected) continue;
+  failures++;
+  console.log(`FAIL starting column ${columns[start].name}, not ${expected}`);
+}
 
 async function main() {
   for (const [name, fits] of Object.entries(reference.fits)) {
