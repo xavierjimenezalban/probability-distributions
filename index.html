@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which distribution do my data follow?</title>
+  <meta name="description" content="Paste your data and see which probability distributions fit them, in the browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/texts.js" defer></script>
+  <script src="js/special.js" defer></script>
+  <script src="js/distributions.js" defer></script>
+  <script src="js/samples.js" defer></script>
+  <script src="js/parse.js" defer></script>
+  <script src="js/fit.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="28" height="28"> Probability Distributions
+    </div>
+    <h1>Which distribution do my data follow?</h1>
+    <p class="muted">Paste your data or open a file. You will see which probability distributions are compatible with them, which are not, and why.</p>
+  </header>
+
+  <main>
+    <section class="card input">
+      <label class="heading" for="data">Your data</label>
+      <textarea id="data" rows="8" placeholder="One number per line, or separated by commas, spaces or tabs" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row">
+        <label class="button"><span>Open a CSV</span>
+          <input id="file" type="file" accept=".csv,.tsv,.txt,text/*">
+        </label>
+        <button id="clear" type="button">Clear</button>
+      </div>
+      <label id="column-field" class="field" hidden><span>Column</span> <select id="column"></select></label>
+      <label class="field"><span>Type of data</span>
+        <select id="kind">
+          <option value="automatic">Automatic</option>
+          <option value="continuous">Measurements (weight, time, income…)</option>
+          <option value="count">Counts (0, 1, 2, 3…)</option>
+        </select>
+      </label>
+      <p class="heading">Or try some real data</p>
+      <div id="samples" class="samples"></div>
+      <p class="muted small">Your data never leave this browser.</p>
+    </section>
+
+    <div class="output">
+      <p id="status" class="status" role="status"></p>
+      <div id="results" hidden>
+        <section class="card">
+          <h2 id="headline"></h2>
+          <p id="explanation"></p>
+          <p id="caution" class="caution" hidden></p>
+          <table class="ranking">
+            <thead>
+              <tr>
+                <th>Distribution</th><th>Fit</th>
+                <th class="number">p-value</th><th class="number" title="Difference from the lowest AIC: the smaller, the better">AIC</th>
+              </tr>
+            </thead>
+            <tbody id="ranking"></tbody>
+          </table>
+          <ul id="excluded" class="muted small"></ul>
+        </section>
+
+        <section class="card">
+          <h2 id="selected-name"></h2>
+          <p id="selected-about"></p>
+          <p id="selected-verdict"></p>
+          <p id="selected-parameters" class="parameters"></p>
+
+          <h3>Observed and expected</h3>
+          <p class="legend">
+            <span><i class="key bar-key"></i><span>Your data</span></span>
+            <span><i class="key curve-key"></i><span id="curve-legend"></span></span>
+          </p>
+          <div id="histogram" class="chart"></div>
+          <details>
+            <summary>See as a table</summary>
+            <table>
+              <thead><tr><th>Value</th><th class="number">Observed</th><th class="number">Expected</th></tr></thead>
+              <tbody id="bins"></tbody>
+            </table>
+          </details>
+
+          <div id="qq-block">
+            <h3>Q-Q plot</h3>
+            <p class="muted small">If the distribution is good, the dots follow the line. 95% of the samples would fall inside the band.</p>
+            <div id="qq" class="chart"></div>
+          </div>
+
+          <h3>Use it in R or Python</h3>
+          <div class="code"><pre id="code-r"></pre><button type="button" data-copy="code-r">Copy</button></div>
+          <div class="code"><pre id="code-python"></pre><button type="button" data-copy="code-python">Copy</button></div>
+        </section>
+      </div>
+
+      <details class="card">
+        <summary>How it is calculated and what it means</summary>
+        <ul class="method">
+          <li>The parameters are estimated by maximum likelihood.</li>
+          <li>The AIC sorts the distributions: it measures the fit and discounts the extra parameters. A difference below 4 is not much.</li>
+          <li>The p-value comes from the Anderson-Darling test with a parametric bootstrap: up to 999 samples are simulated from the fitted distribution, and each one is fitted again. Below 0.05, it does not fit.</li>
+          <li>“Compatible” does not mean that the data come from that distribution, but that there is no evidence against it. Several are nearly always compatible.</li>
+          <li>The data are assumed to be independent. If they are a time series with a trend or cycles, the result can be misleading.</li>
+        </ul>
+      </details>
+    </div>
+  </main>
+
+  <footer>
+    © 2027 <a href="https://xavierjimenezalban.github.io/">Xavier Jiménez-Albán</a> ·
+    <a href="https://github.com/xavierjimenezalban/probability-distributions">Source code</a> ·
+    <a href="https://ko-fi.com/xavierjimenezalban">Support this project</a>
+  </footer>
+</body>
+</html>
